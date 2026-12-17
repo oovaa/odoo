@@ -1,7 +1,8 @@
 <odoo>
-  <!-- Tree (List) View -->
-  <record id="student_tree_view" model="ir.ui.view">
-    <field name="name">school.student.tree</field>
+  <!-- Student Views -->
+  <!-- Student list/tree view -->
+  <record id="student_list_view" model="ir.ui.view">
+    <field name="name">student list view</field>
     <field name="model">school.student</field>
     <field name="arch" type="xml">
       <list>
@@ -10,38 +11,44 @@
         <field name="year"></field>
         <field name="suspended"></field>
         <field name="gender"></field>
-        <field name="friends_ids"></field>
-        <field name="friends_count" readonly="1"></field>
+        <field name="friends_count"></field>
       </list>
     </field>
   </record>
-  <!-- Form View -->
+  <!-- Student form view with inline specializations -->
   <record id="student_form_view" model="ir.ui.view">
-    <field name="name">school.student.form</field>
+    <field name="name">student form view</field>
     <field name="model">school.student</field>
     <field name="arch" type="xml">
       <form>
         <sheet>
-          <group string="basic info">
+          <group>
             <field name="name"></field>
             <field name="age"></field>
             <field name="year"></field>
-          </group>
-          <group string="status">
             <field name="suspended"></field>
             <field name="gender"></field>
-          </group>
-          <group string="Friends">
             <field name="friends_ids" widget="many2many_tags"></field>
-            <field name="friends_count" readonly="1"></field>
+            <field name="friends_count"></field>
           </group>
+          <notebook>
+            <page string="Specializations">
+              <field name="specialization_ids">
+                <list editable="bottom">
+                  <field name="name"></field>
+                  <field name="courses_count"></field>
+                  <field name="years"></field>
+                </list>
+              </field>
+            </page>
+          </notebook>
         </sheet>
       </form>
     </field>
   </record>
-  <!-- Search View -->
+  <!-- Student search view and filters -->
   <record id="student_search_view" model="ir.ui.view">
-    <field name="name">school.student.search</field>
+    <field name="name">student search view</field>
     <field name="model">school.student</field>
     <field name="arch" type="xml">
       <search>
@@ -51,32 +58,65 @@
       </search>
     </field>
   </record>
-  <!-- Action: opens student list/form -->
+  <!-- Student Actions -->
+  <!-- Window action: all students (list and form) -->
   <record id="student_action" model="ir.actions.act_window">
     <field name="name">Students</field>
     <field name="res_model">school.student</field>
     <field name="view_mode">list,form</field>
     <field name="search_view_id" ref="student_search_view"></field>
   </record>
-  <!-- Action: opens create form -->
+  <!-- Window action: open student form for creation -->
   <record id="student_create_action" model="ir.actions.act_window">
     <field name="name">New Student</field>
     <field name="res_model">school.student</field>
     <field name="view_mode">form</field>
   </record>
+  <!-- Window action: suspended students only -->
   <record id="suspended_student_list" model="ir.actions.act_window">
     <field name="name">Suspended Students</field>
     <field name="res_model">school.student</field>
     <field name="view_mode">list,form</field>
     <field name="domain">[('suspended','=',True)]</field>
   </record>
+  <!-- Specialization Views -->
+  <!-- Specialization list/tree view -->
+  <record id="specialization_list_view" model="ir.ui.view">
+    <field name="name">specialization list view</field>
+    <field name="model">school.specialization</field>
+    <field name="arch" type="xml">
+      <list>
+        <field name="name"></field>
+        <field name="courses_count"></field>
+        <field name="years"></field>
+        <field name="student_id"></field>
+      </list>
+    </field>
+  </record>
+  <!-- Specialization form view -->
+  <record id="specialization_form_view" model="ir.ui.view">
+    <field name="name">specialization form view</field>
+    <field name="model">school.specialization</field>
+    <field name="arch" type="xml">
+      <form>
+        <sheet>
+          <group>
+            <field name="name"></field>
+            <field name="courses_count"></field>
+            <field name="years"></field>
+            <field name="student_id"></field>
+          </group>
+        </sheet>
+      </form>
+    </field>
+  </record>
+  <!-- Menus -->
   <!-- Root menu -->
-  <menuitem id="school_root_menu" name="School" sequence="10"></menuitem>
-  <!-- Sub menu container -->
-  <menuitem id="school_students_menu" name="Students" parent="school_root_menu" sequence="10"></menuitem>
-  <!-- Nested: list -->
-  <menuitem action="student_action" id="school_students_list_menu" name="All Students" parent="school_students_menu" sequence="10"></menuitem>
-  <!-- Nested: create -->
-  <menuitem action="student_create_action" id="student_creation_menu" name="New Student" parent="school_students_menu" sequence="20"></menuitem>
-  <menuitem action="suspended_student_list" id="suspended_students_menue" name="Suspended Students" parent="school_students_menu" sequence="13"></menuitem>
+  <menuitem id="school_menu" name="School"></menuitem>
+  <!-- Students submenu container -->
+  <menuitem id="students_menu" name="Students" parent="school_menu"></menuitem>
+  <!-- Menu entries for student actions -->
+  <menuitem action="student_action" id="school_students_menu" name="All Students" parent="students_menu"></menuitem>
+  <menuitem action="student_create_action" id="school_students_create_menu" name="New Student" parent="students_menu"></menuitem>
+  <menuitem action="suspended_student_list" id="suspended_students_menue" name="Suspended Students" parent="students_menu"></menuitem>
 </odoo>
