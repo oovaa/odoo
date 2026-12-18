@@ -1,5 +1,14 @@
 from odoo import api
-from odoo.fields import Boolean, Char, Integer, Many2many, Many2one, One2many, Selection
+from odoo.fields import (
+    Boolean,
+    Char,
+    Float,
+    Integer,
+    Many2many,
+    Many2one,
+    One2many,
+    Selection,
+)
 from odoo.models import Model
 
 
@@ -27,10 +36,10 @@ class Student(Model):
         compute="_compute_friends",
         store=False,
     )
-    specialization_ids = One2many(
-        "school.specialization",
+    enrollment_ids = One2many(
+        "school.enrollment",
         "student_id",
-        string="Specializations",
+        string="Courses",
     )
 
     @api.onchange("name")
@@ -43,11 +52,26 @@ class Student(Model):
             student.friends_count = len(student.friends_ids)
 
 
-class Specialization(Model):
-    _name = "school.specialization"
-    _description = "Specialization"
+class Course(Model):
+    _name = "school.course"
+    _description = "Course"
 
-    name = Char(string="Specialization")
-    courses_count = Integer(string="Courses count")
-    years = Integer(string="Years")
-    student_id = Many2one("school.student", string="Student")
+    name = Char(string="Course")
+    code = Char(string="Code")
+    credits = Integer(string="Credits")
+    enrollment_ids = One2many(
+        "school.enrollment",
+        "course_id",
+        string="Enrollments",
+    )
+
+
+class Enrollment(Model):
+    _name = "school.enrollment"
+    _description = "Enrollment"
+
+    student_id = Many2one(
+        "school.student", string="Student", required=True, ondelete="cascade"
+    )
+    course_id = Many2one("school.course", string="Course", required=True)
+    grade = Float(string="Grade")

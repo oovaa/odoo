@@ -24,3 +24,5 @@ here if there is not form we cant update the records we can only view them
 - add a computed field to calculate how many friends the student has on the fly - computed field
 - added dependency to friends count
 - added an on change in the name property
+- migrated from specilization one to many to course many to many.
+- added qweb report creator in the student view

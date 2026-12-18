@@ -1,43 +1,61 @@
 <odoo>
+  <!-- Students Report -->
+
+  <!-- Report action: print student info as PDF (defined first so views can reference it) -->
+  <record id="students_report_action" model="ir.actions.report">
+    <field name="name">Student Report</field>
+    <field name="model">school.student</field>
+    <field name="report_type">qweb-pdf</field>
+    <field name="report_name">school.report_student</field>
+    <field name="report_file">school.report_student</field>
+    <field name="print_report_name">'Student - %s' % (object.name)</field>
+    <field name="binding_model_id" ref="model_school_student" />
+    <field name="binding_type">report</field>
+  </record>
+
   <!-- Student Views -->
+
   <!-- Student list/tree view -->
   <record id="student_list_view" model="ir.ui.view">
     <field name="name">student list view</field>
     <field name="model">school.student</field>
     <field name="arch" type="xml">
       <list>
-        <field name="name"></field>
-        <field name="age"></field>
-        <field name="year"></field>
-        <field name="suspended"></field>
-        <field name="gender"></field>
-        <field name="friends_count"></field>
+        <field name="name" />
+        <field name="age" />
+        <field name="year" />
+        <field name="suspended" />
+        <field name="gender" />
+        <field name="friends_count" />
       </list>
     </field>
   </record>
-  <!-- Student form view with inline specializations -->
+
+  <!-- Student form view with inline course enrollments -->
   <record id="student_form_view" model="ir.ui.view">
     <field name="name">student form view</field>
     <field name="model">school.student</field>
     <field name="arch" type="xml">
       <form>
+        <header>
+          <button name="%(students_report_action)d" string="Print PDF" type="action" />
+        </header>
         <sheet>
           <group>
-            <field name="name"></field>
-            <field name="age"></field>
-            <field name="year"></field>
-            <field name="suspended"></field>
-            <field name="gender"></field>
-            <field name="friends_ids" widget="many2many_tags"></field>
-            <field name="friends_count"></field>
+            <field name="name" />
+            <field name="age" />
+            <field name="year" />
+            <field name="suspended" />
+            <field name="gender" />
+            <field name="friends_ids" widget="many2many_tags" />
+            <field name="friends_count" />
           </group>
           <notebook>
-            <page string="Specializations">
-              <field name="specialization_ids">
+            <page string="Courses">
+              <field name="enrollment_ids">
                 <list editable="bottom">
-                  <field name="name"></field>
-                  <field name="courses_count"></field>
-                  <field name="years"></field>
+                  <field name="course_id" />
+                  <field name="grade" />
                 </list>
               </field>
             </page>
@@ -46,32 +64,37 @@
       </form>
     </field>
   </record>
+
   <!-- Student search view and filters -->
   <record id="student_search_view" model="ir.ui.view">
     <field name="name">student search view</field>
     <field name="model">school.student</field>
     <field name="arch" type="xml">
       <search>
-        <field name="name"></field>
-        <field name="gender"></field>
-        <filter domain="[('suspended','=',True)]" name="suspended" string="Suspended"></filter>
+        <field name="name" />
+        <field name="gender" />
+        <filter name="suspended" string="Suspended" domain="[('suspended','=',True)]" />
       </search>
     </field>
   </record>
+
   <!-- Student Actions -->
+
   <!-- Window action: all students (list and form) -->
   <record id="student_action" model="ir.actions.act_window">
     <field name="name">Students</field>
     <field name="res_model">school.student</field>
     <field name="view_mode">list,form</field>
-    <field name="search_view_id" ref="student_search_view"></field>
+    <field name="search_view_id" ref="student_search_view" />
   </record>
+
   <!-- Window action: open student form for creation -->
   <record id="student_create_action" model="ir.actions.act_window">
     <field name="name">New Student</field>
     <field name="res_model">school.student</field>
     <field name="view_mode">form</field>
   </record>
+
   <!-- Window action: suspended students only -->
   <record id="suspended_student_list" model="ir.actions.act_window">
     <field name="name">Suspended Students</field>
@@ -79,44 +102,113 @@
     <field name="view_mode">list,form</field>
     <field name="domain">[('suspended','=',True)]</field>
   </record>
-  <!-- Specialization Views -->
-  <!-- Specialization list/tree view -->
-  <record id="specialization_list_view" model="ir.ui.view">
-    <field name="name">specialization list view</field>
-    <field name="model">school.specialization</field>
+
+  <!-- Course Views -->
+
+  <!-- Course list/tree view -->
+  <record id="course_list_view" model="ir.ui.view">
+    <field name="name">course list view</field>
+    <field name="model">school.course</field>
     <field name="arch" type="xml">
       <list>
-        <field name="name"></field>
-        <field name="courses_count"></field>
-        <field name="years"></field>
-        <field name="student_id"></field>
+        <field name="name" />
+        <field name="code" />
+        <field name="credits" />
       </list>
     </field>
   </record>
-  <!-- Specialization form view -->
-  <record id="specialization_form_view" model="ir.ui.view">
-    <field name="name">specialization form view</field>
-    <field name="model">school.specialization</field>
+
+  <!-- Course form view with enrolled students -->
+  <record id="course_form_view" model="ir.ui.view">
+    <field name="name">course form view</field>
+    <field name="model">school.course</field>
     <field name="arch" type="xml">
       <form>
         <sheet>
           <group>
-            <field name="name"></field>
-            <field name="courses_count"></field>
-            <field name="years"></field>
-            <field name="student_id"></field>
+            <field name="name" />
+            <field name="code" />
+            <field name="credits" />
+          </group>
+          <notebook>
+            <page string="Enrolled Students">
+              <field name="enrollment_ids">
+                <list>
+                  <field name="student_id" />
+                  <field name="grade" />
+                </list>
+              </field>
+            </page>
+          </notebook>
+        </sheet>
+      </form>
+    </field>
+  </record>
+
+  <!-- Enrollment form view (opened from inline lists) -->
+  <record id="enrollment_form_view" model="ir.ui.view">
+    <field name="name">enrollment form view</field>
+    <field name="model">school.enrollment</field>
+    <field name="arch" type="xml">
+      <form>
+        <sheet>
+          <group>
+            <field name="student_id" />
+            <field name="course_id" />
+            <field name="grade" />
           </group>
         </sheet>
       </form>
     </field>
   </record>
+
+  <!-- Course action -->
+  <record id="course_action" model="ir.actions.act_window">
+    <field name="name">Courses</field>
+    <field name="res_model">school.course</field>
+    <field name="view_mode">list,form</field>
+  </record>
+
+  <!-- QWeb template for the student report -->
+  <template id="report_student">
+    <t t-call="web.html_container">
+      <t t-foreach="docs" t-as="doc">
+        <t t-call="web.external_layout">
+          <div class="page">
+            <h2 t-field="doc.name" />
+            <p>Age: <span t-field="doc.age" /></p>
+            <p>Gender: <span t-field="doc.gender" /></p>
+            <h4>Courses</h4>
+            <table class="table table-sm">
+              <thead>
+                <tr>
+                  <th>Course</th>
+                  <th>Grade</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr t-foreach="doc.enrollment_ids" t-as="line">
+                  <td><span t-field="line.course_id.name" /></td>
+                  <td><span t-field="line.grade" /></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </t>
+      </t>
+    </t>
+  </template>
+
   <!-- Menus -->
+
   <!-- Root menu -->
-  <menuitem id="school_menu" name="School"></menuitem>
+  <menuitem id="school_menu" name="School" />
   <!-- Students submenu container -->
-  <menuitem id="students_menu" name="Students" parent="school_menu"></menuitem>
+  <menuitem id="students_menu" name="Students" parent="school_menu" />
   <!-- Menu entries for student actions -->
-  <menuitem action="student_action" id="school_students_menu" name="All Students" parent="students_menu"></menuitem>
-  <menuitem action="student_create_action" id="school_students_create_menu" name="New Student" parent="students_menu"></menuitem>
-  <menuitem action="suspended_student_list" id="suspended_students_menue" name="Suspended Students" parent="students_menu"></menuitem>
+  <menuitem id="school_students_menu" name="All Students" parent="students_menu" action="student_action" />
+  <menuitem id="school_students_create_menu" name="New Student" parent="students_menu" action="student_create_action" />
+  <menuitem id="suspended_students_menue" name="Suspended Students" parent="students_menu" action="suspended_student_list" />
+  <!-- Course catalog menu -->
+  <menuitem id="school_courses_menu" name="Courses" parent="school_menu" action="course_action" />
 </odoo>
