@@ -1,0 +1,20 @@
+<odoo>
+    <!-- view inheritance: extends the student form view via xpath -->
+    <!-- Insert nickname after the name field on the student form -->
+    <record id="student_form_view_ext" model="ir.ui.view">
+        <field name="name">student form view extension</field>
+        <field name="model">school.student</field>
+        <field name="inherit_id" ref="school.student_form_view" />
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='name']" position="after">
+                <field name="nickname" />
+            </xpath>
+            <xpath expr="//field[@name='age']" position="attributes">
+                <attribute name="required">1</attribute>
+            </xpath>
+        </field>
+    </record>
+</odoo>
+
+
+<!-- view extension -->

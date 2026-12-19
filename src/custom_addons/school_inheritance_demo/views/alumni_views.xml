@@ -1,0 +1,53 @@
+<odoo>
+    <!-- Alumni Views -->
+    <!-- Alumni list view -->
+    <record id="alumni_list_view" model="ir.ui.view">
+        <field name="name">alumni list view</field>
+        <field name="model">school.alumni</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name" />
+                <field name="age" />
+                <field name="year" />
+                <field name="suspended" />
+                <field name="gender" />
+                <field name="nickname" />
+                <field name="friends_count" />
+                <field name="graduation_year" />
+            </list>
+        </field>
+    </record>
+
+    <!-- Alumni form view -->
+    <record id="alumni_form_view" model="ir.ui.view">
+        <field name="name">alumni form view</field>
+        <field name="model">school.alumni</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <field name="name" />
+                        <field name="age" />
+                        <field name="year" />
+                        <field name="suspended" />
+                        <field name="gender" />
+                        <field name="nickname" />
+                        <field name="graduation_year" />
+                        <field name="friends_ids" widget="many2many_tags" />
+                        <field name="friends_count" />
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Alumni action -->
+    <record id="alumni_action" model="ir.actions.act_window">
+        <field name="name">Alumni</field>
+        <field name="res_model">school.alumni</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- Alumni menu -->
+    <menuitem id="alumni_menu" name="Alumni" parent="school.school_menu" action="alumni_action" />
+</odoo>
